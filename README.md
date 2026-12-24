@@ -33,6 +33,8 @@ The header has buttons to pause capture, clear the history and open Settings. No
 
 If macOS asks whether NotchClip may paste from other apps, allow it. Otherwise nothing can be captured.
 
+The first time you drag a file from a protected place, such as the desktop, Documents or iCloud Drive, macOS asks whether NotchClip may access it. Allow it, then drag the card again. If you refused earlier, change it in **System Settings > Privacy & Security > Files & Folders**.
+
 ## Privacy
 
 - **Everything you copy is recorded, including passwords.** NotchClip does not skip clips that password managers mark as confidential.

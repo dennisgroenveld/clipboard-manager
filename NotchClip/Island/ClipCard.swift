@@ -121,6 +121,10 @@ struct ClipCard: View {
 
     private func dragObjects() -> [any NSPasteboardWriting] {
         guard let content = try? store.content(of: item) else { return [] }
+        if case .files(let urls) = content, !FileAccess.request(for: urls) {
+            NSSound.beep()
+            return []
+        }
         let imageURL = item.kind == .image ? store.imageURL(for: item) : nil
         return PasteboardWriter.objects(for: content, imageURL: imageURL)
     }

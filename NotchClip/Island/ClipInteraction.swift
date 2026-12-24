@@ -74,7 +74,8 @@ final class ClipInteractionView: NSView, NSDraggingSource {
             )
             return item
         }
-        guard !items.isEmpty else { return }
+        // A permission prompt may have come up, and the button been released to answer it.
+        guard !items.isEmpty, NSEvent.pressedMouseButtons & 1 != 0 else { return }
         beginDraggingSession(with: items, event: pressEvent, source: self)
     }
 
