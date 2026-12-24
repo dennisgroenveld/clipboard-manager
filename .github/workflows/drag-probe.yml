@@ -1,0 +1,17 @@
+name: Drag probe (temporary)
+on:
+  push:
+    paths: ["DragProbe/**"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: macos-26
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          swiftc -parse-as-library -swift-version 5 -target "$(uname -m)-apple-macos26.0" -o probe DragProbe/Probe.swift \
+            NotchClip/Model/ClipContent.swift NotchClip/Model/ClipItem.swift NotchClip/Clipboard/PasteboardWriter.swift \
+            NotchClip/Island/ClipInteraction.swift NotchClip/Island/IslandPanel.swift
+          ./probe 2>&1
