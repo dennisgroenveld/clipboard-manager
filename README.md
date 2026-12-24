@@ -8,15 +8,64 @@ A clipboard manager for macOS that lives in the MacBook notch. Click the notch t
 - macOS 26 or later
 - Xcode 26 or later, to build it
 
-## Build
+## Get the code in Xcode
 
-1. In Xcode, choose **Clone Git Repository** and enter this repository's address.
-2. Open `NotchClip.xcodeproj` if Xcode doesn't open it for you.
-3. Press **Cmd+R**.
+1. Open Xcode and click **Clone…** in the welcome window. If you don't see that window, choose **Window > Welcome to Xcode**.
+2. Paste this address and choose where to save the folder. The commands below assume your home folder.
 
-The project is signed to run locally, so you don't need an Apple Developer account. macOS may forget permissions after each rebuild; choosing your own team under **Signing & Capabilities** should prevent that.
+   ```
+   https://github.com/dennisgroenveld/clipboard-manager.git
+   ```
 
-To keep the app, choose **Product > Archive**, export it and move it to Applications. Do this before turning on **Open at login**.
+   If Xcode asks you to sign in to GitHub, use a personal access token instead of your password.
+3. If Xcode doesn't open the project for you, double-click `NotchClip.xcodeproj` in the folder.
+4. Check that the bar at the top says **NotchClip** and **My Mac**, then press **Cmd+R** to try it.
+
+No window or Dock icon appears. Copy some text and the notch widens briefly; click the notch to see your clips.
+
+You don't need an Apple Developer account, because the project is signed to run locally. You can ignore messages about `com.apple.linkd.autoShortcut` in Xcode's console.
+
+## Install it as an app
+
+This puts NotchClip in your Applications folder, so you can use it without Xcode.
+
+1. Quit any copy that is already running: click the notch, then the gear, then **Quit NotchClip**.
+2. Open the **Terminal** app and go to the folder with the code. If you saved it somewhere else, change the path.
+
+   ```bash
+   cd ~/clipboard-manager
+   ```
+
+3. Build the app and copy it to Applications:
+
+   ```bash
+   xcodebuild -project NotchClip.xcodeproj -scheme NotchClip -configuration Release -derivedDataPath /tmp/NotchClipBuild build && ditto /tmp/NotchClipBuild/Build/Products/Release/NotchClip.app /Applications/NotchClip.app
+   ```
+
+   It should end with **BUILD SUCCEEDED**. If it says `xcodebuild` requires Xcode, run `sudo xcode-select -s /Applications/Xcode.app` and try again.
+4. Open it:
+
+   ```bash
+   open /Applications/NotchClip.app
+   ```
+
+5. To start it when you log in, click the notch, then the gear, and turn on **Open at login**. Do this in the installed copy, not the one run from Xcode.
+
+Run only one copy at a time. The installed app and the one run from Xcode share the same history and would overwrite each other's changes.
+
+### Update
+
+Go to the folder with the code, as in step 2, and run:
+
+```bash
+git pull && xcodebuild -project NotchClip.xcodeproj -scheme NotchClip -configuration Release -derivedDataPath /tmp/NotchClipBuild build && { pkill -x NotchClip; ditto /tmp/NotchClipBuild/Build/Products/Release/NotchClip.app /Applications/NotchClip.app && open /Applications/NotchClip.app; }
+```
+
+This replaces the installed app only if the build succeeds. macOS may ask for permissions again after an update. Choosing your own team in Xcode under **Signing & Capabilities** should prevent that.
+
+### Uninstall
+
+Turn off **Open at login**, quit NotchClip, then delete `/Applications/NotchClip.app` and `~/Library/Application Support/NotchClip`. The second folder holds your saved clips.
 
 ## Use
 
