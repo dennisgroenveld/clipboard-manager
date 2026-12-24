@@ -1,0 +1,25 @@
+name: Build
+
+on:
+  push:
+    paths-ignore: ["**.md", LICENSE]
+
+permissions:
+  contents: read
+
+# Mac minutes are expensive, so a newer push replaces a build still in progress.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build and test
+        run: |
+          set -o pipefail
+          xcodebuild test -project NotchClip.xcodeproj -scheme NotchClip \
+            -destination "platform=macOS,arch=$(uname -m)"
