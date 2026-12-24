@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v5
       - run: |
           swiftc -parse-as-library -swift-version 5 -target "$(uname -m)-apple-macos26.0" -o probe DragProbe/Probe.swift \
-            NotchClip/Model/ClipContent.swift NotchClip/Model/ClipItem.swift NotchClip/Clipboard/PasteboardWriter.swift \
+            NotchClip/Model/ClipContent.swift NotchClip/Model/ClipItem.swift NotchClip/Clipboard/PasteboardWriter.swift NotchClip/Clipboard/PasteboardReader.swift \
             NotchClip/Island/ClipInteraction.swift NotchClip/Island/IslandPanel.swift
           mkdir -p Probe.app/Contents/MacOS /Users/Shared/probe
           cp probe Probe.app/Contents/MacOS/Probe
@@ -24,9 +24,11 @@ jobs:
           for f in b e; do echo hi > ~/Downloads/$f.txt; done
           echo hi > ~/Documents/c.txt
           screencapture -x -R0,0,40,40 /Users/Shared/probe/i.png
-          ./probe --post & 
+          mkdir -p ~/Downloads/folder
+          osascript -e 'tell application "Finder"' -e 'activate' -e 'open (path to downloads folder)' -e 'delay 1' -e 'select {file "b.txt" of (path to downloads folder), file "e.txt" of (path to downloads folder), folder "folder" of (path to downloads folder)}' -e 'end tell' -e 'delay 1' -e 'tell application "System Events" to keystroke "c" using command down' -e 'delay 1' -e 'tell application "Finder" to close every window'
+          sw_vers -productVersion
+          ./probe --post &
           open -n Probe.app
           for i in $(seq 70); do sleep 1; grep -q DONE /tmp/probe.log 2>/dev/null && break; done
           cat /tmp/probe.log; echo "DESKTOP: $(ls ~/Desktop | tr '\n' '|')"
-          log show --last 2m --style compact --predicate 'process == "tccd" AND eventMessage CONTAINS "dragprobe"' | grep -iE 'SystemPolicy|prompt' | cut -c1-260 | sed 's/^/TCC /' | head -25
           kill %1

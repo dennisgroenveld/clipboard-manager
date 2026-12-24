@@ -47,15 +47,14 @@ enum Probe {
         let dl = home.appending(path: "Downloads"), docs = home.appending(path: "Documents"), shared = URL(filePath: "/Users/Shared/probe")
         let icon = NSWorkspace.shared.icon(forFile: "/etc/hosts")
         func files(_ u: URL) -> () -> [any NSPasteboardWriting] { { PasteboardWriter.objects(for: .files([viaJSON(u)])) } }
+        var captured: [URL] = []
+        if case .content(.files(let urls))? = PasteboardReader.read(.general) { captured = urls }
+        print("INFO raw:", NSPasteboard.general.pasteboardItems?.compactMap { $0.string(forType: .fileURL) } ?? [])
+        print("INFO captured:", captured.map(\.absoluteString), "stored:", captured.map { viaJSON($0).absoluteString })
+        let direct = captured, stored = captured.map(viaJSON)
         let cases: [(String, () -> [any NSPasteboardWriting])] = [
-            ("warmup", files(shared.appending(path: "w.txt"))),
-            ("text", { PasteboardWriter.objects(for: .text("hello text")) }),
-            ("shared-app", files(shared.appending(path: "a.txt"))),
-            ("downloads-app", files(dl.appending(path: "b.txt"))),
-            ("documents-app", files(docs.appending(path: "c.txt"))),
-            ("shared-item", { [item(shared.appending(path: "d.txt"))] }),
-            ("downloads-item", { [item(dl.appending(path: "e.txt"))] }),
-            ("image-card", { PasteboardWriter.objects(for: .image(png: try! Data(contentsOf: shared.appending(path: "i.png"))), imageURL: shared.appending(path: "i.png")) }),
+            ("finder-copy-direct", { PasteboardWriter.objects(for: .files(direct)) }),
+            ("finder-copy-stored", { PasteboardWriter.objects(for: .files(stored)) }),
         ]
         for (n, c) in cases.enumerated() {
             dropped = false
@@ -71,12 +70,5 @@ enum Probe {
             print("RESULT \(c.0): accepted=\(dropped)")
             panel.orderOut(nil)
         }
-        for u in [shared.appending(path: "a.txt"), dl.appending(path: "b.txt")] {
-            let t0 = Date()
-            let r = await Task.detached { FileManager.default.isReadableFile(atPath: u.path) ? "readable" : "not readable" }.value
-            print("ACCESS \(u.path): \(r) \(Date().timeIntervalSince(t0))")
-        }
-        Task.detached { do { _ = try Data(contentsOf: dl.appending(path: "b.txt")); print("READ downloads ok") } catch { print("READ downloads failed \(error)") } }
-        try? await Task.sleep(for: .seconds(4))
     }
 }
